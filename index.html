@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Segurança: só carrega o que é deste site; nada de scripts de fora, formulário não envia para servidor nenhum -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Meu BTU · App para o técnico de ar-condicionado residencial</title>
+<meta name="description" content="App para o técnico de ar-condicionado residencial: clientes, orçamentos em PDF, recibos e lembretes de limpeza.">
+<meta name="theme-color" content="#020C2B">
+<link rel="canonical" href="https://meubtu.com.br/">
+<!-- Prévia do link no WhatsApp, Facebook etc. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Meu BTU">
+<meta property="og:title" content="Meu BTU · App para o técnico de ar-condicionado residencial">
+<meta property="og:description" content="Clientes, orçamentos em PDF, recibos e lembretes de limpeza com mensagem pronta para o WhatsApp.">
+<meta property="og:url" content="https://meubtu.com.br/">
+<meta property="og:image" content="https://meubtu.com.br/video-capa.jpg">
+<link rel="icon" href="logo-icone.png">
+<style>
+  :root{
+    --fundo:#020C2B; --superficie:#0A1D4F; --borda:#1C3A7A; --marinho:#011656;
+    --primaria:#38C6F4; --azul:#1E7BE6; --sobre-primaria:#021338;
+    --forte:#FFFFFF; --texto:#E8F0FF; --sec:#A3B6DA; --sutil:#7189B8;
+    --atencao:#F5C451; --sucesso:#7EE2A8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+  a{color:var(--primaria)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(2,12,43,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--borda)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--forte);text-decoration:none;font-size:20px}
+  .marca img{width:36px;height:36px;border-radius:8px}
+  nav a{color:var(--sec);text-decoration:none;margin-left:20px;font-size:15px}
+  nav a:hover{color:var(--forte)}
+  @media (max-width:640px){nav .opc{display:none}}
+
+  .btn{display:inline-block;background:var(--primaria);color:var(--sobre-primaria);font-weight:700;padding:14px 26px;border-radius:12px;text-decoration:none}
+  .btn.sec{background:transparent;color:var(--primaria);border:1.5px solid var(--primaria)}
+
+  [hidden]{display:none!important}
+  .hero{padding:32px 0 64px;background:radial-gradient(900px 420px at 80% 0%, rgba(56,198,244,.16), transparent 70%)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"texto demo" "ficha demo";gap:32px 56px;align-items:start}
+  .h-texto{grid-area:texto}
+  .h-demo{grid-area:demo}
+  .h-ficha{grid-area:ficha;display:grid;gap:14px;max-width:520px}
+  .hero h1{font-size:clamp(32px,4.6vw,50px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;color:var(--forte)}
+  .hero h1 span{color:var(--primaria)}
+  .hero p{font-size:19px;color:var(--sec);margin:0 0 24px;max-width:540px}
+  .hero .acoes{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-marca{display:flex;align-items:center;gap:18px;margin-bottom:26px}
+  .hero .hero-marca .slogan{margin:0;font-size:19px;font-weight:700;line-height:1.35;color:var(--primaria);max-width:320px}
+  .logo-topo{width:120px;height:120px;flex:none;filter:drop-shadow(0 12px 30px rgba(56,198,244,.25))}
+  .h-ficha .form-teste,.h-ficha .pronto{width:100%;margin:0}
+  .form-tit{margin:0;color:var(--forte);font-size:20px}
+  #ficha{scroll-margin-top:84px}
+  @media (min-width:861px){.hero .acoes{display:none}.h-demo{position:sticky;top:84px}}
+  @media (max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"texto" "demo" "ficha";gap:36px}.h-ficha{max-width:none}}
+  @media (max-width:560px){.logo-topo{width:84px;height:84px}.hero .hero-marca .slogan{font-size:16px}.hero p{font-size:17px}}
+
+  section{padding:64px 0}
+  h2{font-size:clamp(26px,3.5vw,36px);color:var(--forte);margin:0 0 10px}
+  .sub{color:var(--sec);margin:0 0 36px;max-width:640px}
+
+  .destaque{background:var(--superficie);border:1px solid var(--borda);border-radius:20px;padding:36px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+  .zap{background:#0B2A2A;border:1px solid #1E5A4A;border-radius:16px;padding:18px;font-size:15px}
+  .zap .topo{color:var(--sucesso);font-weight:700;margin-bottom:10px}
+  .zap .msg{background:#0F3D33;border-radius:12px;padding:12px 14px;color:var(--texto)}
+  .notif{background:var(--marinho);border:1px solid var(--borda);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+  .notif b{color:var(--forte)}
+  .destaque{align-items:start}
+  .regras{margin:0 0 14px;padding-left:20px;color:var(--sec);font-size:15px}
+  .regras li{margin-bottom:10px}
+  .regras b,.sub b{color:var(--forte)}
+  .previa{background:var(--fundo);border:1px solid var(--borda);border-radius:18px;padding:18px}
+  .previa-tit{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--atencao);margin-bottom:12px;font-weight:700}
+  .perfil{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;font-size:14px}
+  .perfil-tit{font-weight:700;color:var(--forte);margin-bottom:6px}
+  .campo{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--borda);color:var(--sec)}
+  .campo b{color:var(--primaria)}
+  .conta{font-size:14px;color:var(--sec);text-align:center;margin:10px 0 2px}
+  .conta b{color:var(--forte)}
+  .seta{text-align:center;color:var(--sutil);font-size:13px;margin:8px 0}
+  .previa .notif{margin-bottom:0}
+  .zap .msg{font-size:14px}
+  @media (max-width:800px){.destaque{grid-template-columns:1fr;padding:24px}}
+
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:900px){.grade{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:900px) and (min-width:561px){.grade .card:last-child{grid-column:span 2}}
+  @media (max-width:560px){.grade{grid-template-columns:1fr}}
+  .card{background:var(--superficie);border:1px solid var(--borda);border-radius:16px;padding:22px}
+  .card .ic{width:44px;height:44px;border-radius:12px;background:var(--marinho);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+  .ic svg{width:24px;height:24px;fill:none;stroke:var(--primaria);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .d-abas .ic svg{width:20px;height:20px;stroke:currentColor}
+  .card h3{margin:0 0 6px;color:var(--forte);font-size:18px}
+  .card p{margin:0;color:var(--sec);font-size:15px}
+
+  .passos{counter-reset:p;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:800px){.passos{grid-template-columns:1fr}}
+  .passo{padding:22px;border-left:3px solid var(--primaria);background:linear-gradient(90deg,rgba(56,198,244,.07),transparent)}
+  .passo::before{counter-increment:p;content:counter(p);display:block;font-size:30px;font-weight:800;color:var(--primaria)}
+  .passo h3{margin:4px 0 6px;color:var(--forte);font-size:18px}
+  .passo p{margin:0;color:var(--sec);font-size:15px}
+
+  .planos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:760px){.planos{grid-template-columns:1fr}}
+  .plano{background:var(--superficie);border:1px solid var(--borda);border-radius:20px;padding:28px}
+  .plano.turbo{border:2px solid var(--atencao)}
+  .plano h3{margin:0;font-size:24px;color:var(--forte)}
+  .plano .preco{font-size:15px;color:var(--sec);margin:6px 0 18px}
+  .plano .preco b{font-size:28px;color:var(--forte)}
+  .plano ul{list-style:none;padding:0;margin:0}
+  .plano li{padding:7px 0 7px 28px;position:relative;color:var(--texto);font-size:15px;border-top:1px solid rgba(28,58,122,.6)}
+  .plano li::before{content:"✓";position:absolute;left:4px;color:var(--sucesso);font-weight:800}
+  .fundador{margin-top:20px;background:rgba(245,196,81,.08);border:1px dashed var(--atencao);border-radius:14px;padding:16px;font-size:15px}
+  .fundador b{color:var(--atencao)}
+  .nota{font-size:12.5px;color:var(--sutil);margin-top:10px}
+  .teste{text-align:center;margin-top:24px;color:var(--sec)}
+  .teste b{color:var(--forte)}
+
+  .faq details{background:var(--superficie);border:1px solid var(--borda);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+  .faq summary{cursor:pointer;font-weight:700;color:var(--forte)}
+  .faq p{color:var(--sec);margin:10px 0 0}
+
+  /* ---------- Celular de demonstração (só HTML/JS, sem servidor, nada é salvo) ---------- */
+  .demo-wrap{display:grid;justify-items:center;gap:10px;width:100%}
+  .demo-tag{font-size:12px;color:var(--atencao);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .fone{width:300px;max-width:100%;height:600px;background:#000;border-radius:40px;padding:10px;box-shadow:0 0 0 2px var(--borda),0 24px 60px rgba(56,198,244,.2)}
+  .tela{position:relative;height:100%;background:var(--fundo);border-radius:31px;overflow:hidden;display:flex;flex-direction:column;font-size:13px;line-height:1.4;text-align:left}
+  .d-topo{display:flex;align-items:center;gap:8px;padding:16px 16px 10px;border-bottom:1px solid var(--borda);color:var(--forte);font-weight:800;font-size:15px}
+  .d-topo img{width:22px;height:22px;border-radius:6px}
+  .d-corpo{flex:1;overflow-y:auto;padding:12px}
+  .d-abas{display:flex;border-top:1px solid var(--borda);background:var(--superficie)}
+  .d-abas button{flex:1;background:none;border:0;color:var(--sutil);font:inherit;font-size:11px;padding:8px 0 12px;cursor:pointer;display:grid;gap:2px;justify-items:center}
+  .d-abas button[aria-selected=true]{color:var(--primaria);font-weight:700}
+  .d-abas .ic{display:grid;place-items:center;height:22px}
+  .d-tit{font-size:17px;font-weight:800;color:var(--forte);margin:0}
+  .d-sub{color:var(--sec);font-size:12px;margin:0 0 10px}
+  .d-card{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .d-mini{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sutil);font-weight:700}
+  .d-grande{font-size:20px;font-weight:800;color:var(--primaria)}
+  .d-nome{font-weight:700;color:var(--forte)}
+  .d-alerta{color:var(--atencao);font-size:12px;font-weight:600}
+  .d-btn{display:block;width:100%;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer;margin-top:8px;background:var(--primaria);color:var(--sobre-primaria)}
+  .d-btn.zap{background:#25D366;color:#04210F}
+  .d-btn.linha{background:transparent;color:var(--primaria);border:1.5px solid var(--primaria)}
+  .d-btn:disabled{opacity:.45;cursor:default}
+  .d-btn:focus-visible,.d-abas button:focus-visible,.d-cat button:focus-visible,.d-chips button:focus-visible{outline:3px solid var(--primaria);outline-offset:2px}
+  .d-ok{color:var(--sucesso);font-weight:700;margin-top:6px}
+  .d-balao{background:#0F3D33;border:1px solid #1E5A4A;border-radius:10px;padding:10px;margin-top:8px;font-size:12px;white-space:pre-line}
+  .d-linha{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--borda)}
+  .d-linha .menos{background:none;border:1px solid var(--borda);color:var(--sec);border-radius:8px;width:26px;height:26px;cursor:pointer;flex:none}
+  .d-total{font-weight:800;color:var(--forte);font-size:15px}
+  .d-total b{color:var(--primaria)}
+  .d-cat button{display:flex;justify-content:space-between;gap:8px;width:100%;background:var(--fundo);border:1px solid var(--borda);color:var(--texto);border-radius:10px;padding:9px 10px;font:inherit;font-size:12px;margin-top:6px;cursor:pointer;text-align:left}
+  .d-cat b{color:var(--primaria);white-space:nowrap}
+  .d-check{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--borda);cursor:pointer;color:var(--texto)}
+  .d-check input{width:18px;height:18px;accent-color:#38C6F4;flex:none}
+  .d-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .d-chips button{border:1px solid var(--borda);background:var(--fundo);color:var(--sec);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+  .d-chips button[aria-pressed=true]{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--primaria);font-weight:700}
+  .d-pdf{position:absolute;inset:0;background:rgba(2,12,43,.9);display:flex;flex-direction:column;padding:14px;gap:8px}
+  .d-pdf[hidden]{display:none}
+  .d-folha{flex:1;overflow:auto;background:#fff;color:#1b2333;border-radius:8px;padding:12px;font-size:11px}
+  .d-folha .cab{background:#011656;color:#fff;margin:-12px -12px 10px;padding:10px 12px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;gap:8px;font-weight:700}
+  .d-folha .lin{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e3e8f0;padding:4px 0}
+  .d-folha .tot{font-weight:800;font-size:13px;border-bottom:0}
+  .d-folha .qr{display:flex;gap:8px;align-items:center;margin-top:10px;border:1px dashed #9db0cc;border-radius:6px;padding:6px}
+  .d-folha .qr i{width:46px;height:46px;background:repeating-conic-gradient(#011656 0 25%,#fff 0 50%) 0 0/8px 8px;display:block;flex:none}
+  .d-folha .gar{border:1px solid #2e9e5b;border-radius:6px;padding:6px;margin-top:8px;color:#1c6b3d}
+  .d-folha h4{margin:8px 0 2px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#5a6a85}
+  .d-pdf .aviso{color:var(--sec);font-size:12px;text-align:center;margin:0}
+  .d-dica{font-size:12px;color:var(--sutil);text-align:center}
+  /* textos da demonstração não herdam o tamanho grande dos parágrafos do topo */
+  .hero .tela p{max-width:none}
+  .hero .tela .d-tit{font-size:17px;margin:0;color:var(--forte)}
+  .hero .tela .d-sub{font-size:12px;margin:0 0 10px;color:var(--sec)}
+  .hero .tela .d-pdf .aviso{font-size:12px;margin:0}
+  .hero .pronto p{font-size:15px}
+  .video-sec{text-align:center;padding-top:24px}
+  .video-sec .sub{margin:0 auto 24px}
+  .video{display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:0 auto;border-radius:20px;border:1px solid var(--borda);background:var(--marinho)}
+  .cta{text-align:center;background:radial-gradient(600px 260px at 50% 100%, rgba(56,198,244,.18), transparent 70%)}
+  .form-teste{max-width:520px;margin:0 auto;text-align:left;background:var(--superficie);border:1px solid var(--borda);border-radius:20px;padding:24px;display:grid;gap:14px}
+  .form-teste label{display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--forte)}
+  .form-teste input{background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:12px;font:inherit}
+  .form-teste input:focus-visible,.form-teste button:focus-visible{outline:3px solid var(--primaria);outline-offset:2px}
+  .form-teste .ajuda{font-size:13px;font-weight:400;color:var(--sutil)}
+  .form-teste button{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:17px;background:var(--sucesso);color:var(--sobre-primaria);padding:14px;border-radius:12px}
+  .form-teste .erro{color:var(--atencao);margin:0;font-size:14px}
+  .pronto{max-width:520px;margin:16px auto 0;text-align:left;display:grid;gap:12px}
+  .pronto .msg{background:#0F3D33;border:1px solid #1E5A4A;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:14px}
+  .vantagens{list-style:none;padding:0;margin:0 auto 28px;max-width:520px;text-align:left;color:var(--sec)}
+  .vantagens li{padding:6px 0 6px 28px;position:relative}
+  .vantagens li::before{content:"✓";position:absolute;left:4px;color:var(--sucesso);font-weight:800}
+  .confianca{border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);background:var(--superficie);padding:18px 0}
+  .confianca ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 32px;color:var(--sec);font-size:15px}
+  .confianca li{display:flex;align-items:center;gap:8px}
+  .confianca svg{width:20px;height:20px;fill:none;stroke:var(--primaria);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .regras.curta li{margin-bottom:8px}
+  .preco span{white-space:nowrap}
+  footer{border-top:1px solid var(--borda);padding:40px 0 28px;color:var(--sutil);font-size:14px}
+  footer .colunas{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+  @media (max-width:700px){footer .colunas{grid-template-columns:1fr}}
+  footer .f-marca{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--forte);font-size:18px;margin-bottom:8px}
+  footer .f-marca img{width:32px;height:32px;border-radius:8px}
+  footer p{margin:0 0 6px}
+  footer h4{margin:0 0 10px;color:var(--forte);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  footer a{color:var(--sec);text-decoration:none}
+  footer a:hover{color:var(--forte);text-decoration:underline}
+  footer .base{border-top:1px solid var(--borda);margin-top:28px;padding-top:18px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="marca" href="#"><img src="logo-icone.png" alt="">Meu BTU</a>
+    <nav>
+      <a class="opc" href="#funcoes">Funções</a>
+      <a class="opc" href="#planos">Planos</a>
+      <a class="opc" href="#duvidas">Dúvidas</a>
+      <a href="#ficha">Quero testar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="h-texto">
+        <div class="hero-marca">
+          <img class="logo-topo" src="logo-meu-btu.png" alt="Logo do Meu BTU">
+          <p class="slogan">Clientes e aparelhos de ar&#8209;condicionado residencial na palma da mão</p>
+        </div>
+        <h1>Nunca mais esqueça a limpeza do <span>ar&#8209;condicionado residencial</span> do seu cliente.</h1>
+        <p>Clientes, aparelhos, orçamentos, serviços e recibos em um só lugar, no seu celular. O Meu BTU avisa quem está na hora da limpeza e deixa a mensagem pronta para o WhatsApp.</p>
+        <div class="acoes">
+          <a class="btn" href="#ficha">Quero testar</a>
+          <a class="btn sec" href="#funcoes">Ver funções</a>
+        </div>
+      </div>
+      <div class="h-demo">
+        <div class="demo-wrap">
+          <span class="demo-tag">Teste aqui · demonstração</span>
+          <div class="fone" aria-label="Demonstração do app Meu BTU com dados de exemplo">
+            <div class="tela">
+              <div class="d-topo"><img src="logo-icone.png" alt="">Meu BTU</div>
+              <div class="d-corpo" id="demoCorpo" aria-live="polite"></div>
+              <div class="d-abas" role="tablist">
+                <button role="tab" data-aba="lembretes" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Lembretes</button>
+                <button role="tab" data-aba="orcamento" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>Orçamento</button>
+                <button role="tab" data-aba="recibo" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="m9 10 2 2 4-4"/></svg></span>Recibo</button>
+              </div>
+              <div class="d-pdf" id="demoPdf" hidden></div>
+            </div>
+          </div>
+          <span class="d-dica">Toque nas abas e nos botões. Dados de exemplo, nada é salvo.</span>
+        </div>
+      </div>
+      <div class="h-ficha">
+        <form class="form-teste" id="formTeste" novalidate>
+          <h3 class="form-tit" id="ficha">Quero testar o Meu BTU</h3>
+          <label for="tNome">Seu nome<input type="text" id="tNome" autocomplete="name"></label>
+          <label for="tCidade">Cidade onde atende<input type="text" id="tCidade" placeholder="Ex.: Itabira (MG)"></label>
+          <label for="tEmail">Seu Gmail
+            <input type="email" id="tEmail" autocomplete="email" placeholder="seunome@gmail.com">
+            <span class="ajuda">O mesmo e-mail que você usa na Play Store do seu celular Android.</span></label>
+          <p class="erro" id="tErro" hidden></p>
+          <button type="submit">Pedir para testar por e-mail</button>
+          <p class="ajuda" style="margin:0">🔒 Seus dados não ficam salvos neste site. Eles só vão no e-mail que você mesmo envia.</p>
+        </form>
+        <div class="pronto" id="tPronto" hidden>
+          <p style="margin:0;color:var(--sec)">Esta é a mensagem que vai para <b style="color:var(--forte)">meubtuapp@gmail.com</b>:</p>
+          <div class="msg" id="tMsg"></div>
+          <a class="btn" id="tLink" href="#" style="text-align:center">Abrir e-mail e enviar</a>
+          <p class="ajuda" style="margin:0;font-size:13px;color:var(--sutil)">Se o e-mail não abrir, copie a mensagem acima e envie para meubtuapp@gmail.com.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="confianca" aria-label="Por que confiar no Meu BTU">
+    <ul class="wrap">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Seus dados são só seus</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Sem anúncios</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>De acordo com a LGPD</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Feito no Brasil, em português</li>
+    </ul>
+  </div>
+
+  <section id="video" class="video-sec">
+    <div class="wrap">
+      <h2>Veja o Meu BTU funcionando</h2>
+      <p class="sub">Do orçamento ao recibo, em 30 segundos.</p>
+      <video class="video" src="video-apresentacao.mp4" poster="video-capa.jpg" controls playsinline preload="none">
+        Seu navegador não conseguiu abrir o vídeo.
+      </video>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="destaque">
+        <div>
+          <h2>Cliente lembrado é cliente que volta</h2>
+          <p class="sub">A limpeza é o serviço mais fácil de vender: o cliente já confia em você. O Meu BTU lembra por você.</p>
+          <ul class="regras curta">
+            <li><b>Você define de quanto em quanto tempo</b> indica a limpeza, e o app calcula a próxima data de cada aparelho.</li>
+            <li><b>Quem está na hora aparece na lista</b>, inclusive quem atrasou.</li>
+            <li><b>1 toque</b> abre o WhatsApp com a mensagem pronta.</li>
+            <li><b>⚡ Notificação diária</b> no celular, no horário que você escolher.</li>
+          </ul>
+        </div>
+        <div class="previa">
+          <div class="previa-tit">Prévia de como funciona</div>
+          <div class="perfil">
+            <div class="perfil-tit">Meu perfil</div>
+            <div class="campo"><span>Limpeza a cada (meses)</span><b>3</b></div>
+            <div class="campo"><span>Horário do aviso</span><b>08:00</b></div>
+          </div>
+          <div class="conta">Data da última limpeza + 3 meses = <b>data da próxima limpeza</b></div>
+          <div class="seta">↓ 30 dias antes dessa data, às 8h</div>
+          <div class="notif"><b>❄️ Meu BTU — Lembretes</b><br>Bom dia! 3 clientes para avisar sobre limpeza (1 com limpeza atrasada). Toque para ver.</div>
+          <div class="seta">↓ 1 toque em "Avisar pelo WhatsApp"</div>
+          <div class="zap">
+            <div class="topo">WhatsApp · mensagem pronta</div>
+            <div class="msg">Olá, Maria! Tudo bem?<br>Aqui é Pedro Climatização, da manutenção do seu ar-condicionado.<br><br>Está chegando a hora da limpeza do seu ar-condicionado:<br>• Split hi-wall · 12.000 BTUs · Quarto — <i>data da limpeza</i><br><br>Com a limpeza em dia, o aparelho gela melhor, gasta menos energia e dura mais.<br>Quer agendar um horário?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funcoes">
+    <div class="wrap">
+      <h2>Tudo que o técnico usa no dia a dia</h2>
+      <p class="sub">Simples, em português e feito para quem atende casas e apartamentos. ⚡ = Plano Turbo.</p>
+      <div class="grade">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="4"/><path d="M22 19v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Clientes e aparelhos</h3><p>Ficha com endereço, WhatsApp e cada aparelho: tipo, marca, BTUs, local e última limpeza.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div><h3>Orçamentos em PDF</h3><p>Itens do seu catálogo, mão de obra e desconto. Envie em texto ou em PDF. ⚡ PDF com a sua logo.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/></svg></div><h3>⚡ Pix no orçamento</h3><p>QR Code e copia e cola gerados no celular. O pagamento cai direto na sua conta.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="m9 10 2 2 4-4"/></svg></div><h3>Serviços, checklist e recibos</h3><p>Registre garantia, próxima limpeza e pagamento. Marque no checklist o que foi feito em cada tipo de serviço. ⚡ Recibo em PDF com o checklist, com 1 toque.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.5"/></svg></div><h3>A receber</h3><p>Veja quem ainda falta pagar e dê baixa quando receber. ⚡ Cobre pelo WhatsApp com a chave Pix já na mensagem.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></div><h3>Calculadoras</h3><p>Tamanho de aparelho para o cômodo. ⚡ Lista de materiais da instalação, direto para o orçamento.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Catálogo</h3><p>Cadastre seus preços de peças e serviços ou comece pela lista sugerida com os itens mais comuns do ramo. No orçamento, é só escolher.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 12h6M9 16h4"/></svg></div><h3>⚡ Histórico do cliente em PDF</h3><p>Aparelhos, serviços feitos, garantias em vigor e próxima limpeza de cada aparelho, em um PDF para enviar ao cliente.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Seus dados protegidos</h3><p>Só você vê seus clientes, orçamentos e serviços. Baixe uma cópia em planilha quando quiser ou exclua a conta direto no app.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Como funciona</h2>
+      <p class="sub">Três passos simples.</p>
+      <div class="passos">
+        <div class="passo"><h3>Cadastre seus clientes</h3><p>Nome, WhatsApp, endereço e os aparelhos de cada casa.</p></div>
+        <div class="passo"><h3>Registre cada serviço</h3><p>O app guarda o histórico, a garantia e a data da próxima limpeza.</p></div>
+        <div class="passo"><h3>Avise na hora certa</h3><p>Abra o app, veja quem está para limpeza e mande a mensagem pronta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="wrap">
+      <h2>Planos</h2>
+      <p class="sub">Comece grátis. Quando precisar de mais, ative o ⚡ Turbo.</p>
+      <div class="planos">
+        <div class="plano">
+          <h3>❄️ Meu BTU Eco</h3>
+          <div class="preco"><b>Grátis</b></div>
+          <ul>
+            <li>Até 20 clientes</li>
+            <li>Orçamento em texto e em PDF com o rodapé "Feito com o App Meu BTU"</li>
+            <li>Lembretes de limpeza na tela + WhatsApp</li>
+            <li>Checklist do serviço</li>
+            <li>Catálogo de peças e serviços</li>
+            <li>Calculadora de BTU**</li>
+            <li>A receber: ver e dar baixa</li>
+            <li>Baixar meus dados</li>
+          </ul>
+        </div>
+        <div class="plano turbo">
+          <h3>⚡ Meu BTU Turbo</h3>
+          <div class="preco"><span><b>R$ 19,90</b>/mês</span> &nbsp;ou&nbsp; <span><b>R$ 179,90</b>/ano</span></div>
+          <ul>
+            <li><b>Tudo do Eco, mais:</b></li>
+            <li>Clientes ilimitados</li>
+            <li>PDF com a sua logo e Pix, sem rodapé</li>
+            <li>Recibo e garantia em PDF, com o checklist</li>
+            <li>Histórico do cliente em PDF</li>
+            <li>Cobrar pelo WhatsApp</li>
+            <li>Calculadora de materiais</li>
+            <li>Notificação diária de clientes para avisar</li>
+          </ul>
+          <div class="fundador"><b>Turbo Fundador:</b> R$ 99/ano com preço travado enquanto assinar*</div>
+        </div>
+      </div>
+      <p class="teste"><b>Teste o Turbo grátis</b> ao criar sua conta. Sem cartão. Uma vez por pessoa.</p>
+      <p class="nota">*Renovação anual automática. O preço fica travado enquanto a assinatura estiver ativa. Se cancelar, perde o preço de Fundador. Vagas limitadas aos primeiros 20 técnicos.<br>**Calculadora de BTU grátis por tempo limitado.<br>Preços, planos e funções podem mudar, conforme os Termos de Uso.</p>
+    </div>
+  </section>
+
+  <section id="duvidas" class="faq">
+    <div class="wrap">
+      <h2 style="margin-bottom:24px">Dúvidas</h2>
+      <details><summary>O app é para quem?</summary><p>Para o técnico de ar-condicionado residencial, que atende casas e apartamentos.</p></details>
+      <details><summary>Funciona no iPhone?</summary><p>Por enquanto, só no Android. A versão para iPhone está nos planos.</p></details>
+      <details><summary>Meus clientes ficam seguros?</summary><p>Só você vê seus clientes, orçamentos e serviços. Você pode baixar uma cópia dos seus dados ou excluir a conta direto no app.</p></details>
+      <details><summary>Se o teste do Turbo acabar, perco alguma coisa?</summary><p>Não. Você volta para o Eco com todos os seus dados. Só as funções do Turbo ficam bloqueadas.</p></details>
+      <details><summary>Os cálculos são exatos?</summary><p>São sugestões baseadas na regra prática do mercado. Confira sempre no manual e na etiqueta do aparelho.</p></details>
+    </div>
+  </section>
+
+  <section id="testar" class="cta">
+    <div class="wrap">
+      <h2>Quer testar antes de todo mundo?</h2>
+      <p class="sub" style="margin:0 auto 20px">Estamos chamando técnicos de ar-condicionado residencial para usar o Meu BTU antes do lançamento na Google Play.</p>
+      <ul class="vantagens">
+        <li>Use o app antes do lançamento</li>
+        <li>Sua opinião ajuda a decidir as próximas funções</li>
+        <li>Prioridade nas vagas de Fundador</li>
+      </ul>
+      <a class="btn" href="#ficha">Preencher a ficha</a>
+      <p class="sub" style="margin:28px auto 0">Para celulares Android. Em breve na Google Play.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="colunas">
+      <div>
+        <div class="f-marca"><img src="logo-icone.png" alt="">Meu BTU</div>
+        <p>App para o técnico de ar-condicionado residencial.</p>
+        <p>Para celulares Android.</p>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <ul>
+          <li><a href="mailto:meubtuapp@gmail.com">meubtuapp@gmail.com</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="termos.html">Termos de Uso</a></li>
+          <li><a href="politica.html">Política de Privacidade</a></li>
+          <li><a href="politica.html#secao-8">Excluir conta</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="base">© 2026 Meu BTU · Elysoftware. Todos os direitos reservados.</div>
+  </div>
+</footer>
+
+<script>
+  // Pedido de teste: abre o app de e-mail da pessoa com a mensagem pronta para o e-mail do Meu BTU.
+  const EMAIL_MEU_BTU = "meubtuapp@gmail.com";
+  document.getElementById("formTeste").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const nome = document.getElementById("tNome").value.trim();
+    const cidade = document.getElementById("tCidade").value.trim();
+    const email = document.getElementById("tEmail").value.trim();
+    const erro = document.getElementById("tErro");
+    let msgErro = "";
+    if (!nome) msgErro = "Escreva seu nome.";
+    else if (!cidade) msgErro = "Escreva a cidade onde você atende.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msgErro = "Confira o e-mail. Ex.: seunome@gmail.com";
+    erro.textContent = msgErro;
+    erro.hidden = !msgErro;
+    if (msgErro) return;
+    const texto = "Olá! Sou técnico de ar-condicionado residencial e quero testar o Meu BTU.\n\n" +
+      "Nome: " + nome + "\nCidade: " + cidade + "\nGmail: " + email;
+    document.getElementById("tMsg").textContent = texto;
+    document.getElementById("tLink").href = "mailto:" + EMAIL_MEU_BTU +
+      "?subject=" + encodeURIComponent("[MEU BTU - PEDIDO DE TESTE] " + nome) + "&body=" + encodeURIComponent(texto);
+    document.getElementById("tPronto").hidden = false;
+    document.getElementById("tPronto").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+</script>
+<script>
+  // ---------- Celular de demonstração: tudo acontece só nesta página, com dados de exemplo ----------
+  (function () {
+    const corpo = document.getElementById("demoCorpo");
+    const pdf = document.getElementById("demoPdf");
+    const abas = document.querySelectorAll(".d-abas button");
+    const R = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const hoje = new Date();
+    const dt = (d) => d.toLocaleDateString("pt-BR");
+    const maisDias = (n) => { const d = new Date(hoje); d.setDate(d.getDate() + n); return d; };
+    const maisMeses = (n) => { const d = new Date(hoje); d.setMonth(d.getMonth() + n); return d; };
+    const TECNICO = "Pedro Climatização";
+
+    // Lembretes
+    const clientes = [
+      { id: "maria", nome: "Maria Oliveira", ap: "Split hi-wall · 12.000 BTUs · Quarto", sit: "Limpeza vence em " + dt(maisDias(12)) },
+      { id: "joao", nome: "João Pereira", ap: "Split hi-wall · 9.000 BTUs · Sala", sit: "Limpeza atrasada há 20 dias" },
+    ];
+    const avisado = {};
+    let zapAberto = null;
+
+    // Orçamento
+    const catalogo = [
+      { n: "Limpeza split até 12.000 BTUs", v: 180, t: "s" },
+      { n: "Instalação split 12.000 BTUs", v: 450, t: "s" },
+      { n: "Kit instalação 3 m", v: 280, t: "m" },
+      { n: "Suporte da condensadora", v: 90, t: "m" },
+    ];
+    const qtd = {};
+    let catAberto = false;
+
+    // Recibo
+    const checklist = ["Filtros lavados", "Evaporadora higienizada", "Dreno desentupido", "Teste de funcionamento", "Local limpo e organizado"];
+    const marcados = new Set([0, 1]);
+    let pagamento = "Pix";
+
+    let aba = "lembretes";
+
+    function lembretes() {
+      const faltam = clientes.filter((c) => !avisado[c.id]).length;
+      let h = '<p class="d-tit">Lembretes</p><p class="d-sub">Quem está na hora da limpeza</p>' +
+        '<div class="d-card"><div class="d-mini">Hora da limpeza</div><div class="d-grande">' +
+        (faltam ? faltam + (faltam > 1 ? " clientes" : " cliente") + " para avisar" : "Todos avisados ✓") + "</div></div>";
+      clientes.forEach((c) => {
+        h += '<div class="d-card"><div class="d-nome">' + c.nome + '</div><div class="d-sub" style="margin:0">' + c.ap +
+          '</div><div class="d-alerta">' + c.sit + "</div>";
+        if (avisado[c.id]) h += '<div class="d-ok">✓ Avisado hoje</div>';
+        else if (zapAberto === c.id) {
+          h += '<div class="d-balao">Olá, ' + c.nome.split(" ")[0] + "! Tudo bem?\nAqui é " + TECNICO +
+            ", da manutenção do seu ar-condicionado.\n\nEstá chegando a hora da limpeza do seu ar-condicionado:\n• " + c.ap +
+            "\n\nCom a limpeza em dia, o aparelho gela melhor, gasta menos energia e dura mais.\nQuer agendar um horário?</div>" +
+            '<button class="d-btn" data-acao="avisado" data-id="' + c.id + '">Mensagem enviada ✓</button>';
+        } else h += '<button class="d-btn zap" data-acao="zap" data-id="' + c.id + '">Avisar pelo WhatsApp</button>';
+        h += "</div>";
+      });
+      return h;
+    }
+
+    function totais() {
+      let s = 0, m = 0;
+      catalogo.forEach((c, i) => { const q = qtd[i] || 0; if (c.t === "s") s += q * c.v; else m += q * c.v; });
+      return { s, m, t: s + m };
+    }
+
+    function orcamento() {
+      const t = totais();
+      let h = '<p class="d-tit">Orçamento nº 24</p><p class="d-sub">Maria Oliveira · Rascunho</p><div class="d-card">';
+      const usados = catalogo.map((c, i) => [c, i]).filter(([, i]) => qtd[i]);
+      if (!usados.length) h += '<div class="d-sub" style="margin:0">Nenhum item ainda. Toque em "+ Do catálogo".</div>';
+      usados.forEach(([c, i]) => {
+        h += '<div class="d-linha"><span>' + c.n + '<br><span class="d-sub">' + qtd[i] + " × " + R(c.v) + " = " + R(qtd[i] * c.v) +
+          '</span></span><button class="menos" data-acao="menos" data-i="' + i + '" aria-label="Tirar um">−</button></div>';
+      });
+      h += '<button class="d-btn linha" data-acao="catalogo">' + (catAberto ? "Fechar catálogo" : "+ Do catálogo") + "</button>";
+      if (catAberto) {
+        h += '<div class="d-cat">';
+        catalogo.forEach((c, i) => { h += '<button data-acao="mais" data-i="' + i + '"><span>' + c.n + "</span><b>" + R(c.v) + "</b></button>"; });
+        h += "</div>";
+      }
+      h += "</div><div class=\"d-card\">";
+      if (t.s) h += '<div class="d-linha" style="border:0"><span>Serviços</span><span>' + R(t.s) + "</span></div>";
+      if (t.m) h += '<div class="d-linha"' + (t.s ? "" : ' style="border:0"') + "><span>Materiais</span><span>" + R(t.m) + "</span></div>";
+      h += '<div class="d-linha d-total"' + (t.t ? "" : ' style="border:0"') + "><span>Total</span><b>" + R(t.t) + "</b></div></div>" +
+        '<button class="d-btn" data-acao="pdfOrc"' + (t.t ? "" : " disabled") + ">Gerar PDF</button>";
+      return h;
+    }
+
+    function recibo() {
+      let h = '<p class="d-tit">Serviço · Limpeza</p><p class="d-sub">Maria Oliveira · Split hi-wall 12.000 BTUs · ' + R(180) + "</p>" +
+        '<div class="d-card"><div class="d-mini">Checklist (' + marcados.size + " de " + checklist.length + ")</div>";
+      checklist.forEach((c, i) => {
+        h += '<label class="d-check"><input type="checkbox" data-acao="check" data-i="' + i + '"' + (marcados.has(i) ? " checked" : "") + "> " + c + "</label>";
+      });
+      h += '</div><div class="d-card"><div class="d-mini">Forma de pagamento</div><div class="d-chips">';
+      ["Pix", "Dinheiro", "Cartão"].forEach((p) => { h += '<button data-acao="pag" data-p="' + p + '" aria-pressed="' + (p === pagamento) + '">' + p + "</button>"; });
+      h += '</div></div><button class="d-btn" data-acao="pdfRec">Salvar e gerar recibo</button>';
+      return h;
+    }
+
+    function mostrarPdf(folha, aviso) {
+      pdf.innerHTML = '<div class="d-folha">' + folha + '</div><p class="aviso">No app, este PDF vai direto para o WhatsApp do cliente. ' + aviso + "</p>" +
+        '<button class="d-btn" data-acao="fecharPdf">Fechar</button>';
+      pdf.hidden = false;
+      pdf.querySelector("button").focus();
+    }
+
+    function pdfOrcamento() {
+      const t = totais();
+      let f = '<div class="cab"><span>' + TECNICO + "</span><span>Orçamento nº 24</span></div>" +
+        "<div>Cliente: <b>Maria Oliveira</b></div><div>Emitido em " + dt(hoje) + " · Válido até " + dt(maisDias(15)) + "</div><h4>Itens</h4>";
+      catalogo.forEach((c, i) => { if (qtd[i]) f += '<div class="lin"><span>' + qtd[i] + "× " + c.n + "</span><span>" + R(qtd[i] * c.v) + "</span></div>"; });
+      f += '<div class="lin tot"><span>Total</span><span>' + R(t.t) + "</span></div>" +
+        '<div class="qr"><i></i><span><b>Pague com Pix</b><br>QR Code e copia e cola com o valor do orçamento.</span></div>';
+      mostrarPdf(f, "⚡ Com a sua logo e Pix no Plano Turbo.");
+    }
+
+    function pdfRecibo() {
+      let f = '<div class="cab"><span>' + TECNICO + "</span><span>Recibo nº 27</span></div>" +
+        "<div>Recebi de <b>Maria Oliveira</b> a importância de <b>" + R(180) + "</b> (" + pagamento.toLowerCase() + "), referente ao serviço de limpeza realizado em " + dt(hoje) + ".</div><h4>Checklist do serviço</h4>";
+      checklist.forEach((c, i) => { if (marcados.has(i)) f += "<div>✓ " + c + "</div>"; });
+      f += '<div class="gar"><b>Garantia até ' + dt(maisDias(90)) + "</b><br>A garantia cobre o serviço realizado.</div>" +
+        "<h4>Próxima limpeza recomendada</h4><div>" + dt(maisMeses(3)) + "</div>";
+      mostrarPdf(f, "⚡ Recibo em PDF no Plano Turbo.");
+    }
+
+    function desenhar() {
+      corpo.innerHTML = aba === "lembretes" ? lembretes() : aba === "orcamento" ? orcamento() : recibo();
+    }
+
+    abas.forEach((b) => b.addEventListener("click", () => {
+      aba = b.dataset.aba;
+      abas.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      pdf.hidden = true;
+      corpo.scrollTop = 0;
+      desenhar();
+    }));
+
+    function agir(e) {
+      const el = e.target.closest("[data-acao]");
+      if (!el) return;
+      const a = el.dataset.acao, i = Number(el.dataset.i);
+      if (a === "zap") zapAberto = el.dataset.id;
+      else if (a === "avisado") { avisado[el.dataset.id] = true; zapAberto = null; }
+      else if (a === "catalogo") catAberto = !catAberto;
+      else if (a === "mais") qtd[i] = (qtd[i] || 0) + 1;
+      else if (a === "menos") qtd[i] = Math.max(0, (qtd[i] || 0) - 1);
+      else if (a === "check") { if (el.checked) marcados.add(i); else marcados.delete(i); }
+      else if (a === "pag") pagamento = el.dataset.p;
+      else if (a === "pdfOrc") return pdfOrcamento();
+      else if (a === "pdfRec") return pdfRecibo();
+      else if (a === "fecharPdf") { pdf.hidden = true; return; }
+      desenhar();
+    }
+    corpo.addEventListener("click", (e) => { if (!e.target.matches("input")) agir(e); });
+    corpo.addEventListener("change", agir);
+    pdf.addEventListener("click", agir);
+    desenhar();
+  })();
+</script>
+</body>
+</html>
