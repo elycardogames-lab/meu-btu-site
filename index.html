@@ -36,6 +36,7 @@
   header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
   .marca{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--forte);text-decoration:none;font-size:20px}
   .marca img{width:36px;height:36px;border-radius:8px}
+  .btu{color:#38C6F4}
   nav a{color:var(--sec);text-decoration:none;margin-left:20px;font-size:15px}
   nav a:hover{color:var(--forte)}
   @media (max-width:640px){nav .opc{display:none}}
@@ -222,7 +223,7 @@
 
 <header>
   <div class="wrap">
-    <a class="marca" href="#"><img src="logo-icone.png" alt="">Meu BTU</a>
+    <a class="marca" href="#"><img src="logo-icone.png" alt="">Meu <span class="btu">BTU</span></a>
     <nav>
       <a class="opc" href="#funcoes">Funções</a>
       <a class="opc" href="#planos">Planos</a>
@@ -252,7 +253,7 @@
           <span class="demo-tag">Teste aqui · demonstração</span>
           <div class="fone" aria-label="Demonstração do app Meu BTU com dados de exemplo">
             <div class="tela">
-              <div class="d-topo"><img src="logo-icone.png" alt="">Meu BTU</div>
+              <div class="d-topo"><img src="logo-icone.png" alt="">Meu <span class="btu">BTU</span></div>
               <div class="d-corpo" id="demoCorpo" aria-live="polite"></div>
               <div class="d-abas" role="tablist">
                 <button role="tab" data-aba="lembretes" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Lembretes</button>
@@ -439,7 +440,7 @@
   <div class="wrap">
     <div class="colunas">
       <div>
-        <div class="f-marca"><img src="logo-icone.png" alt="">Meu BTU</div>
+        <div class="f-marca"><img src="logo-icone.png" alt="">Meu <span class="btu">BTU</span></div>
         <p>App para o técnico de ar-condicionado residencial.</p>
         <p>Para celulares Android.</p>
       </div>
